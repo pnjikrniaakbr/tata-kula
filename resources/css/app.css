@@ -1,0 +1,874 @@
+@import 'tailwindcss';
+@import '../../vendor/livewire/flux/dist/flux.css';
+
+@source '../views';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../vendor/livewire/flux-pro/stubs/**/*.blade.php';
+@source '../../vendor/livewire/flux/stubs/**/*.blade.php';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    --color-zinc-50: #fafafa;
+    --color-zinc-100: #f5f5f5;
+    --color-zinc-200: #e5e5e5;
+    --color-zinc-300: #d4d4d4;
+    --color-zinc-400: #a3a3a3;
+    --color-zinc-500: #737373;
+    --color-zinc-600: #525252;
+    --color-zinc-700: #404040;
+    --color-zinc-800: #262626;
+    --color-zinc-900: #171717;
+    --color-zinc-950: #0a0a0a;
+
+    --color-accent: var(--color-amber-600);
+    --color-accent-content: var(--color-amber-700);
+    --color-accent-foreground: var(--color-white);
+}
+
+@layer theme {
+    .dark {
+        --color-accent: var(--color-amber-500);
+        --color-accent-content: var(--color-amber-400);
+        --color-accent-foreground: var(--color-neutral-900);
+    }
+}
+
+@layer base {
+
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-gray-200, currentColor);
+    }
+}
+
+[data-flux-field]:not(ui-radio, ui-checkbox) {
+    @apply grid gap-2;
+}
+
+[data-flux-label] {
+    @apply  !mb-0 !leading-tight;
+}
+
+input:focus[data-flux-control],
+textarea:focus[data-flux-control],
+select:focus[data-flux-control] {
+    @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
+}
+
+@utility glass-input {
+    /* !important: utilitas Flux (dark:bg-white/10, text-zinc-700) punya urutan cascade lebih akhir. */
+    @apply rounded-xl px-4 py-3 transition placeholder:text-zinc-500! focus:ring-2 focus:ring-amber-400/20 focus:outline-hidden;
+    border: 1px solid rgb(255 255 255 / 0.15) !important;
+    background-color: rgb(9 9 11 / 0.5) !important;
+    backdrop-filter: blur(12px);
+    box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.25);
+    color: var(--color-zinc-100) !important;
+
+    &:focus {
+        border-color: rgb(251 191 36) !important;
+    }
+}
+
+/* Apple iOS 26 Liquid Glass: panel besar dengan rim light tepi atas dan kiri. */
+@utility liquid-glass {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.025) 55%, rgba(245, 158, 11, 0.04) 100%);
+    backdrop-filter: blur(28px) saturate(165%);
+    -webkit-backdrop-filter: blur(28px) saturate(165%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
+        inset 1px 0 0 0 rgba(255, 255, 255, 0.12),
+        inset 0 -1px 0 0 rgba(0, 0, 0, 0.55),
+        0 20px 45px -15px rgba(0, 0, 0, 0.75);
+}
+
+/* Kapsul kaca: topbar, segmented control, filter, badge. */
+@utility liquid-glass-pill {
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.25);
+}
+
+/* Titik status berkedip (indikator POS aktif). */
+@keyframes live-blink {
+    0%,
+    100% {
+        opacity: 1;
+        box-shadow: 0 0 0 0 rgb(16 185 129 / 0.6);
+    }
+
+    50% {
+        opacity: 0.55;
+        box-shadow: 0 0 0 6px rgb(16 185 129 / 0);
+    }
+}
+
+@utility animate-live-blink {
+    animation: live-blink 1.8s ease-in-out infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+}
+
+/* Liquid card: island tile independen, menyala amber saat hover. */
+@utility liquid-card {
+    background: rgb(24 24 27 / 0.45);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgb(255 255 255 / 0.09);
+    box-shadow:
+        inset 0 1px 1px 0 rgb(255 255 255 / 0.28),
+        0 20px 50px -10px rgb(0 0 0 / 0.65);
+    border-radius: 1rem;
+    transition: all 0.3s ease-out;
+
+    &:hover {
+        transform: translateY(-0.125rem);
+        border-color: rgb(245 158 11 / 0.4);
+        box-shadow:
+            inset 0 1px 1px 0 rgb(255 255 255 / 0.35),
+            0 25px 50px rgb(245 158 11 / 0.12);
+    }
+}
+
+@keyframes fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@utility animate-fade-up {
+    animation: fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+}
+
+/* Bola kaca gradien 3D untuk halaman login. */
+@keyframes orb-float {
+    0%,
+    100% {
+        transform: translateY(0) translateX(0);
+    }
+
+    50% {
+        transform: translateY(-14px) translateX(6px);
+    }
+}
+
+@utility animate-orb-float {
+    animation: orb-float 7s ease-in-out infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+}
+
+/* Scrollbar kaca minimalis. */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.15) transparent;
+}
+
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgb(255 255 255 / 0.15);
+    border-radius: 9999px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgb(245 158 11 / 0.45);
+    box-shadow: 0 0 10px rgb(245 158 11 / 0.5);
+}
+
+/*
+ * Floating dock sidebar (Task 08.3). CSS tanpa @layer sehingga menang atas utilitas Flux yang berlapis.
+ */
+[data-flux-sidebar-group] > div:first-child:not([data-flux-sidebar-item]) {
+    color: var(--color-zinc-400);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding-top: 0.75rem;
+}
+
+[data-flux-sidebar-item] {
+    height: 2.75rem;
+    border: 1px solid transparent;
+    border-radius: 9999px;
+    padding-inline: 1rem;
+    color: var(--color-zinc-300);
+    transition: background-color 150ms, color 150ms, border-color 150ms, box-shadow 150ms;
+}
+
+[data-flux-sidebar-item]:hover {
+    background-color: rgb(255 255 255 / 0.07);
+    color: #fff;
+}
+
+[data-flux-sidebar-item][data-current] {
+    background-image: linear-gradient(to right, #f59e0b, #f97316);
+    background-color: transparent;
+    border-color: rgb(252 211 77 / 0.35);
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 0 24px rgba(245, 158, 11, 0.45);
+}
+
+[data-flux-sidebar-item][data-current] svg {
+    color: #fff;
+}
+
+[data-flux-sidebar-group] + [data-flux-sidebar-group] {
+    margin-top: 0.5rem;
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+    padding-top: 0.25rem;
+}
+
+/* Sidebar mengambang: kaca cair menimpa latar bawaan Flux. */
+[data-flux-sidebar].liquid-glass {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.025) 55%, rgba(245, 158, 11, 0.04) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* Scrollbar sidebar disembunyikan agar kapsul tetap bersih. */
+.sidebar-scroll {
+    scrollbar-width: none;
+}
+
+.sidebar-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+
+/* Nav sidebar hanya menggulir saat layar terlalu pendek; di layar normal overflow visible agar glow tidak terpotong. */
+@media (max-height: 760px) {
+    .sidebar-nav {
+        overflow-y: auto;
+    }
+}
+
+/* Pastikan sidebar mobile saat tertutup tidak memiliki bayangan/garis mengintip di tepi layar */
+@media (max-width: 1023px) {
+    ui-sidebar[data-flux-sidebar-collapsed-mobile] {
+        box-shadow: none !important;
+        border: none !important;
+    }
+
+    /* Lapisan drawer & backdrop mobile di atas header mobile */
+    [data-flux-sidebar-backdrop] {
+        z-index: 40 !important;
+    }
+
+    ui-sidebar:not([data-flux-sidebar-collapsed-mobile]) {
+        z-index: 50 !important;
+    }
+
+    /* Sembunyikan header mobile saat sidebar drawer terbuka */
+    ui-sidebar:not([data-flux-sidebar-collapsed-mobile]) ~ [data-flux-header],
+    body:has(ui-sidebar:not([data-flux-sidebar-collapsed-mobile])) [data-flux-header] {
+        opacity: 0 !important;
+        pointer-events: none !important;
+        visibility: hidden !important;
+    }
+}
+
+/* Backdrop drawer mobile: gelap dengan blur */
+[data-flux-sidebar-backdrop] {
+    background-color: rgba(0, 0, 0, 0.75) !important;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+[data-flux-sidebar-profile] {
+    border-radius: 9999px;
+    padding: 0.5rem;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    background-color: rgb(255 255 255 / 0.05);
+}
+
+[data-flux-sidebar-profile]:hover {
+    background-color: rgb(255 255 255 / 0.1);
+}
+
+[data-flux-sidebar-profile] span,
+[data-flux-sidebar-profile] svg {
+    color: var(--color-zinc-200);
+}
+
+/* Popup menu (profil & dropdown) bertema kaca gelap. */
+[data-flux-menu] {
+    background-color: rgb(24 24 27 / 0.95);
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 0.75rem;
+    box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.6);
+    backdrop-filter: blur(40px);
+    color: var(--color-zinc-200);
+}
+
+[data-flux-menu-item] {
+    border-radius: 0.5rem;
+    color: var(--color-zinc-200);
+}
+
+[data-flux-menu-item]:hover,
+[data-flux-menu-item][data-active] {
+    background-color: rgb(255 255 255 / 0.08);
+    color: #fff;
+}
+
+[data-flux-menu] [data-flux-heading],
+[data-flux-menu] [data-flux-text] {
+    color: var(--color-zinc-200);
+}
+
+[data-flux-menu-separator] {
+    border-color: rgb(255 255 255 / 0.1);
+    background-color: rgb(255 255 255 / 0.1);
+}
+
+/*
+ * Modernisasi master (Task 08.4): tabel, form, heading, dan modal Flux bertema kaca gelap.
+ */
+[data-flux-table] {
+    color: var(--color-zinc-200);
+}
+
+[data-flux-table] table,
+table[data-flux-table],
+table:has([data-flux-columns]) {
+    width: 100%;
+    table-layout: auto;
+}
+
+/* Tabel grid penuh: garis di semua sisi sel, header rata tengah. */
+table[data-flux-table] {
+    border-collapse: collapse;
+    font-size: 0.875rem;
+}
+
+[data-flux-columns] {
+    background-color: rgb(255 255 255 / 0.06);
+}
+
+[data-flux-column] {
+    padding: 0.75rem 0.875rem;
+    border: 1px solid rgb(255 255 255 / 0.15);
+    color: var(--color-zinc-200);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-align: center;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+[data-flux-column] > div {
+    justify-content: center;
+}
+
+[data-flux-cell] {
+    padding: 0.75rem 0.875rem;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    vertical-align: middle;
+    text-align: center;
+    color: var(--color-zinc-300);
+}
+
+/* Isi sel selalu rata tengah, termasuk wadah flex dan perataan bawaan. */
+[data-flux-cell] .flex:not(.flex-col),
+[data-flux-cell] .inline-flex {
+    justify-content: center;
+}
+
+[data-flux-cell] .text-end,
+[data-flux-cell] .text-right,
+[data-flux-cell] .text-start,
+[data-flux-cell] .text-left {
+    text-align: center;
+}
+
+/* Baris terakhir menyatu dengan garis luar kontainer agar tidak ada garis ganda. */
+table[data-flux-table] tbody tr:last-child > [data-flux-cell] {
+    border-bottom: 0;
+}
+
+[data-flux-cell][class*='font-medium'] {
+    color: #fff;
+}
+
+[data-flux-row] {
+    transition: background-color 150ms;
+}
+
+[data-flux-row]:hover {
+    background-color: rgb(255 255 255 / 0.04);
+}
+
+[data-flux-heading] {
+    color: #fff;
+}
+
+[data-flux-text],
+[data-flux-description],
+[data-flux-subheading] {
+    color: var(--color-zinc-300);
+}
+
+[data-flux-label] {
+    color: var(--color-zinc-200);
+    font-weight: 500;
+}
+
+/* Input & select Flux: pola .glass-input untuk seluruh form modul. */
+[data-flux-control]:not([type='checkbox']):not([type='radio']),
+select[data-flux-control] {
+    background-color: rgb(9 9 11 / 0.6);
+    border: 1px solid rgb(255 255 255 / 0.15);
+    border-radius: 0.75rem;
+    color: var(--color-zinc-100);
+}
+
+[data-flux-control]::placeholder {
+    color: var(--color-zinc-400);
+}
+
+[data-flux-control]:focus:not([type='checkbox']):not([type='radio']) {
+    border-color: rgb(251 191 36 / 0.8);
+    box-shadow: 0 0 0 1px rgb(251 191 36 / 0.5);
+    --tw-ring-shadow: 0 0 #0000;
+    --tw-ring-offset-shadow: 0 0 #0000;
+}
+
+select[data-flux-control] option {
+    background-color: var(--color-zinc-900);
+    color: var(--color-zinc-100);
+}
+
+/* Modal & flyout. */
+[data-flux-modal] > dialog [data-flux-control]:not([type='checkbox']):not([type='radio']),
+[data-flux-modal] > dialog select[data-flux-control] {
+    background-color: rgb(255 255 255 / 0.04);
+    border: 1px solid rgb(255 255 255 / 0.15);
+    color: #fff;
+}
+
+[data-flux-modal] > dialog [data-flux-control]:focus:not([type='checkbox']):not([type='radio']) {
+    border-color: rgb(245 158 11);
+}
+
+/* Target <dialog> di dalam <ui-modal>; elemen <ui-modal> sendiri tidak boleh diberi border/padding (jadi garis nyasar saat tertutup). */
+[data-flux-modal] > dialog {
+    background-color: #111114;
+    border: 1px solid rgb(255 255 255 / 0.15);
+    border-radius: 1.5rem;
+    box-shadow: 0 25px 70px rgb(0 0 0 / 0.95);
+    color: var(--color-zinc-200);
+}
+
+[data-flux-modal] > dialog::backdrop {
+    background-color: rgb(0 0 0 / 0.8);
+    backdrop-filter: blur(4px);
+}
+
+/* Struk thermal 58mm / 80mm (DESIGN §4.1). Lebar diatur lewat --receipt-width. */
+@media print {
+    body * {
+        visibility: hidden;
+    }
+
+    #thermal-receipt,
+    #thermal-receipt * {
+        visibility: visible;
+    }
+
+    .receipt-overlay {
+        position: static !important;
+        overflow: visible !important;
+        background: none !important;
+    }
+
+    #thermal-receipt {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: var(--receipt-width, 58mm);
+        padding: 0;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        line-height: 1.2;
+        color: #000;
+        background: #fff;
+    }
+
+    @page {
+        margin: 0;
+        size: auto;
+    }
+}
+
+/* Aplikasi eksklusif tema gelap. */
+:root {
+    color-scheme: dark;
+}
+
+/* Kertas struk fisik selalu putih dan teks hitam terisolasi. */
+#thermal-receipt {
+    background-color: #fff !important;
+    color: var(--color-zinc-950) !important;
+}
+
+
+/* Tooltip grafik: kapsul kaca gelap, nominal pada lencana oranye. */
+.chart-glass-tooltip {
+    position: absolute;
+    z-index: 20;
+    min-width: 11rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: 1rem;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 120ms ease-out, left 90ms ease-out, top 90ms ease-out;
+    background: rgba(12, 12, 15, 0.82);
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+        0 16px 32px -12px rgba(0, 0, 0, 0.8);
+}
+
+.chart-glass-tooltip__title {
+    margin-bottom: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #fff;
+}
+
+.chart-glass-tooltip__row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-block: 0.125rem;
+    font-size: 0.75rem;
+    color: #e4e4e7;
+}
+
+.chart-glass-tooltip__dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    flex-shrink: 0;
+}
+
+.chart-glass-tooltip__name {
+    flex: 1;
+}
+
+.chart-glass-tooltip__amount {
+    padding: 0.125rem 0.5rem;
+    border-radius: 9999px;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(to right, #f59e0b, #ea580c);
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+/* Tombol utama: amber-oranye kontras tinggi, teks gelap pekat. */
+[data-flux-button].bg-\[var\(--color-accent\)\],
+[data-flux-button]:where(.bg-accent) {
+    background-image: linear-gradient(to right, #f59e0b, #f97316, #ea580c);
+    background-color: #f59e0b;
+    border: 1px solid rgb(252 211 77 / 0.3);
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 8px 24px -4px rgb(245 158 11 / 0.45);
+    transition: all 200ms;
+}
+
+[data-flux-button].bg-\[var\(--color-accent\)\] svg,
+[data-flux-button]:where(.bg-accent) svg {
+    color: #fff;
+}
+
+[data-flux-button].bg-\[var\(--color-accent\)\]:hover,
+[data-flux-button]:where(.bg-accent):hover {
+    background-image: linear-gradient(to right, #fbbf24, #f97316);
+    background-color: #fbbf24;
+    color: #fff;
+}
+
+[data-flux-button].bg-\[var\(--color-accent\)\]:disabled,
+[data-flux-button]:where(.bg-accent):disabled {
+    background-image: none;
+    background-color: #27272a;
+    border-color: rgb(255 255 255 / 0.1);
+    color: #71717a;
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
+
+/* Animasi pembukaan (splash) halaman masuk. */
+@keyframes splash-icon {
+    from {
+        opacity: 0;
+        transform: scale(0.6);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes tatakulaReveal {
+    0% {
+        clip-path: inset(0 100% 0 0);
+        opacity: 0;
+        transform: translateX(-18px);
+    }
+
+    100% {
+        clip-path: inset(0 0% 0 0);
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes splash-line {
+    from {
+        transform: scaleX(0);
+        opacity: 0;
+    }
+
+    to {
+        transform: scaleX(1);
+        opacity: 1;
+    }
+}
+
+.splash-icon {
+    animation: splash-icon 450ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.splash-word {
+    animation: tatakulaReveal 750ms 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.splash-line {
+    transform-origin: left;
+    animation: splash-line 600ms 1050ms ease-out both;
+}
+
+/* Umpan balik masuk: centang dan silang tergambar, getar saat gagal. */
+@keyframes draw-stroke {
+    from {
+        stroke-dashoffset: 30;
+    }
+
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes shake {
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+
+    20%,
+    60% {
+        transform: translateX(-6px);
+    }
+
+    40%,
+    80% {
+        transform: translateX(6px);
+    }
+}
+
+@keyframes spin-reverse {
+    to {
+        transform: rotate(-360deg);
+    }
+}
+
+.animate-draw-check {
+    stroke-dasharray: 30;
+    stroke-dashoffset: 30;
+    animation: draw-stroke 450ms 150ms ease-out forwards;
+}
+
+.animate-draw-check-delay {
+    animation-delay: 400ms;
+}
+
+.animate-shake {
+    animation: shake 450ms 150ms ease-in-out both;
+}
+
+.login-spin-reverse {
+    animation: spin-reverse 1.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .splash-icon,
+    .splash-word,
+    .splash-line,
+    .animate-shake,
+    .login-spin-reverse {
+        animation: none;
+    }
+
+    .animate-draw-check {
+        animation: none;
+        stroke-dashoffset: 0;
+    }
+}
+
+/* Konten halaman masuk halus saat wire:navigate; sidebar tidak ikut beranimasi. */
+@keyframes pageEnter {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-page-enter {
+    animation: pageEnter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-page-enter {
+        animation: none;
+    }
+}
+
+/* Tombol tutup (×) modal & tombol Batal: selalu rose, menimpa gaya bawaan Flux. */
+[data-flux-close],
+[data-flux-modal] [data-flux-button][aria-label*="Close"],
+.btn-close-modal {
+    background-color: rgba(244, 63, 94, 0.16) !important;
+    color: #fda4af !important;
+    border: 1px solid rgba(244, 63, 94, 0.5) !important;
+    border-radius: 0.75rem !important;
+    transition: all 0.2s ease !important;
+}
+
+[data-flux-close]:hover,
+[data-flux-modal] [data-flux-button][aria-label*="Close"]:hover,
+.btn-close-modal:hover {
+    background-color: #f43f5e !important;
+    color: #ffffff !important;
+    border-color: #fb7185 !important;
+}
+
+.btn-batal {
+    background-color: rgba(244, 63, 94, 0.18) !important;
+    color: #fecdd3 !important;
+    border: 1px solid rgba(251, 113, 133, 0.5) !important;
+}
+
+.btn-batal:hover {
+    background-color: #e11d48 !important;
+    color: #ffffff !important;
+    border-color: #fda4af !important;
+}
+
+html [data-flux-close],
+html [data-flux-modal] [data-flux-button][aria-label*="Close"],
+html .btn-close-modal {
+    color: #fda4af !important;
+}
+
+html [data-flux-close]:hover,
+html [data-flux-modal] [data-flux-button][aria-label*="Close"]:hover,
+html .btn-close-modal:hover {
+    color: #ffffff !important;
+}
+
+[data-flux-close] svg,
+[data-flux-modal] [data-flux-button][aria-label*="Close"] svg {
+    color: #fda4af !important;
+}
+
+[data-flux-close]:hover svg,
+[data-flux-modal] [data-flux-button][aria-label*="Close"]:hover svg {
+    color: #ffffff !important;
+}
+
+/* Tab menu aktif mode rail: kapsul amber-oranye di atas bilah kaca gelap, dua lekukan cekung di kanan. */
+.mini-rail-active-notch {
+    position: relative;
+    background: linear-gradient(90deg, #f59e0b 0%, #f97316 100%);
+    color: #ffffff;
+    border-top-left-radius: 9999px;
+    border-bottom-left-radius: 9999px;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    margin-right: -1px;
+    box-shadow: -4px 0 20px rgba(245, 158, 11, 0.35);
+}
+
+.mini-rail-active-notch::before {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: -14px;
+    width: 14px;
+    height: 14px;
+    background: radial-gradient(circle at 0 0, transparent 13.5px, #f97316 14px);
+    pointer-events: none;
+}
+
+.mini-rail-active-notch::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: -14px;
+    width: 14px;
+    height: 14px;
+    background: radial-gradient(circle at 0 100%, transparent 13.5px, #f97316 14px);
+    pointer-events: none;
+}
